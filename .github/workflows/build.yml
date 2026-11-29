@@ -27,7 +27,7 @@ jobs:
             -o MelonityExt.dylib \
             MelonityExt_Final.mm
           ldid -S MelonityExt.dylib
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
           name: MelonityExt
           path: MelonityExt.dylib
