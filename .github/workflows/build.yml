@@ -5,22 +5,15 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Theos + SDK
-        run: |
-          brew install ldid make
-          git clone --recursive https://github.com/theos/theos ~/theos
-          ls ~/theos/sdks/ || true
-          curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install.sh | bash -s -- -d ~/theos || true
-          THEOS_SDK=$(ls ~/theos/sdks/ | grep iPhoneOS | tail -1)
-          echo "SDK found: $THEOS_SDK"
-          echo "THEOS_SDK_VERSION=$THEOS_SDK" >> $GITHUB_ENV
+      - name: Install tools
+        run: brew install ldid
       - name: Compile
         run: |
-          SDK_PATH=~/theos/sdks/$(ls ~/theos/sdks/ | grep iPhoneOS | tail -1)
-          echo "Using SDK: $SDK_PATH"
-          ~/theos/bin/clang++ \
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          echo "SDK: $SDK"
+          xcrun --sdk iphoneos clang++ \
             -target arm64-apple-ios14.0 \
-            -isysroot "$SDK_PATH" \
+            -isysroot "$SDK" \
             -dynamiclib \
             -framework Foundation \
             -framework UIKit \
