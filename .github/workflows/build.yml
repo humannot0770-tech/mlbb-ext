@@ -9,8 +9,8 @@ jobs:
         run: |
           brew install ldid
           git clone --recursive https://github.com/theos/theos ~/theos
-          curl -LO https://github.com/theos/sdks/releases/download/2024-10/iPhoneOS18.0.sdk.tar.xz
-          tar -xf iPhoneOS18.0.sdk.tar.xz -C ~/theos/sdks/
+          curl -fsSL https://github.com/theos/sdks/releases/download/2024-10/iPhoneOS18.0.sdk.tar.xz -o sdk.tar.xz
+          tar -xJf sdk.tar.xz -C ~/theos/sdks/
       - name: Compile
         run: |
           ~/theos/bin/clang++ \
