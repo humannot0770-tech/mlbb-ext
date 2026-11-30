@@ -23,10 +23,13 @@ jobs:
             -isysroot $(xcrun --sdk iphoneos --show-sdk-path)
           strip -x bypass.dylib
 
-      - name: Upload to Litterbox
+      - name: Upload to Filebin
         run: |
-          URL=$(curl -s -F "reqtype=fileupload" -F "time=72h" -F "fileToUpload=@bypass.dylib" https://litterbox.catbox.moe/resources/internals/api.php)
-          echo "DOWNLOAD URL: $URL"
+          BIN="bypass-$(date +%s)"
+          curl -s -X POST "https://filebin.net/$BIN/bypass.dylib" \
+            -H "Content-Type: application/octet-stream" \
+            --data-binary @bypass.dylib
+          echo "DOWNLOAD URL: https://filebin.net/$BIN/bypass.dylib"
 
       - uses: actions/upload-artifact@v4
         with:
