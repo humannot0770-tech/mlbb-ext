@@ -1,31 +1,30 @@
-name: Build MelonityExt
+name: Build Bypass
+
 on: [push]
+
 jobs:
   build:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install tools
-        run: brew install ldid
-      - name: Compile
+
+      - name: Clone fishhook
+        run: git clone https://github.com/facebook/fishhook.git
+
+      - name: Build
         run: |
-          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-          echo "SDK: $SDK"
-          xcrun --sdk iphoneos clang++ \
+          clang -arch arm64 \
             -target arm64-apple-ios14.0 \
-            -isysroot "$SDK" \
-            -dynamiclib \
+            -shared \
+            -o bypass.dylib \
+            bypass.m fishhook/fishhook.c \
             -framework Foundation \
-            -framework UIKit \
-            -framework Metal \
-            -framework MetalKit \
-            -framework CoreGraphics \
-            -fno-objc-arc \
-            -O2 \
-            -o MelonityExt.dylib \
-            MelonityExt_Final.mm
-          ldid -S MelonityExt.dylib
-      - uses: actions/upload-artifact@v4
+            -I . \
+            -isysroot $(xcrun --sdk iphoneos --show-sdk-path)
+          strip -x bypass.dylib
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
         with:
-          name: MelonityExt
-          path: MelonityExt.dylib
+          name: bypass
+          path: bypass.dylib
