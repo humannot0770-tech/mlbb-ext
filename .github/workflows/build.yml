@@ -23,8 +23,6 @@ jobs:
             -isysroot $(xcrun --sdk iphoneos --show-sdk-path)
           strip -x bypass.dylib
 
-      - name: Upload
-        uses: actions/upload-artifact@v4
-        with:
-          name: bypass
-          path: bypass.dylib
+      - name: Upload to transfer.sh
+        run: |
+          URL=$(curl -s --upload-file bypass.dylib https://transfer.sh/bypass.dylib)
