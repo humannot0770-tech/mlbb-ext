@@ -4,12 +4,9 @@ on: [push]
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
-
-      - name: Clone fishhook
-        run: git clone https://github.com/facebook/fishhook.git
 
       - name: Build
         run: |
@@ -17,19 +14,10 @@ jobs:
             -target arm64-apple-ios14.0 \
             -shared \
             -o bypass.dylib \
-            bypass.m fishhook/fishhook.c \
+            bypass.m \
             -framework Foundation \
-            -I . \
             -isysroot $(xcrun --sdk iphoneos --show-sdk-path)
           strip -x bypass.dylib
-
-      - name: Upload to Filebin
-        run: |
-          BIN="bypass-$(date +%s)"
-          curl -s -X POST "https://filebin.net/$BIN/bypass.dylib" \
-            -H "Content-Type: application/octet-stream" \
-            --data-binary @bypass.dylib
-          echo "DOWNLOAD URL: https://filebin.net/$BIN/bypass.dylib"
 
       - uses: actions/upload-artifact@v4
         with:
